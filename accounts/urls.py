@@ -76,4 +76,17 @@ urlpatterns = [
         views.profile_view,
         name="profile",
     ),
+
+    path(
+        "directory/",
+        views.account_directory_view,
+        name="account_directory",
+    ),
+
+    path(
+        "coordinators/create/",
+        views.create_coordinator_view,
+        name="create_coordinator",
+    ),
+
 ]

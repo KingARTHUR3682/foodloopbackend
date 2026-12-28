@@ -126,3 +126,69 @@ class ProviderProfileForm(forms.ModelForm):
             "provider_type",
             "campus_location",
         ]
+
+class CoordinatorCreationForm(forms.Form):
+
+    full_name = forms.CharField(
+        max_length=150,
+    )
+
+    email = forms.EmailField(
+        max_length=254,
+    )
+
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        strip=False,
+    )
+
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput,
+        strip=False,
+    )
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+
+        domain = email.rsplit("@", 1)[-1]
+
+        if domain not in settings.INSTITUTIONAL_EMAIL_DOMAINS:
+            raise forms.ValidationError(
+                "Please use an institutional email address."
+            )
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "An account with this email already exists."
+            )
+
+        return email
+
+    def clean(self):
+        data = super().clean()
+
+        password = data.get("password")
+        confirm_password = data.get("confirm_password")
+
+        if password and confirm_password:
+            if password != confirm_password:
+                self.add_error(
+                    "confirm_password",
+                    "Passwords do not match.",
+                )
+
+        if password:
+            candidate = User(
+                email=data.get("email", ""),
+                full_name=data.get("full_name", ""),
+                role=User.Role.COORDINATOR,
+            )
+
+            try:
+                validate_password(password, candidate)
+
+            except forms.ValidationError as error:
+                self.add_error("password", error)
+
+        return data
+

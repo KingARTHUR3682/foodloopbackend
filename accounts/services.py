@@ -1,11 +1,11 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
-
+from django.core.validators import validate_email
 from analytics.models import Notification
-
+from django.contrib.auth.password_validation import validate_password
 from .models import User, FoodProviderProfile
-
+from django.conf import settings
 
 @transaction.atomic
 def register_user(data):
@@ -137,3 +137,51 @@ def change_account_status(admin, user_id, new_status):
     )
 
     return user
+
+
+@transaction.atomic
+def create_coordinator(admin, data):
+    ensure_admin(admin)
+
+    email = data["email"].strip().lower()
+    full_name = data["full_name"].strip()
+    password = data["password"]
+
+    validate_email(email)
+
+    domain = email.rsplit("@", 1)[-1]
+
+    if domain not in settings.INSTITUTIONAL_EMAIL_DOMAINS:
+        raise ValidationError(
+            "Please use an institutional email address."
+        )
+
+    if not full_name:
+        raise ValidationError(
+            "Full name is required."
+        )
+
+    if User.objects.filter(email__iexact=email).exists():
+        raise ValidationError(
+            "An account with this email already exists."
+        )
+
+    candidate = User(
+        email=email,
+        full_name=full_name,
+        role=User.Role.COORDINATOR,
+    )
+
+    validate_password(password, candidate)
+
+    coordinator = User.objects.create_user(
+        email=email,
+        full_name=full_name,
+        password=password,
+        role=User.Role.COORDINATOR,
+        account_status=User.AccountStatus.ACTIVE,
+        is_staff=False,
+        is_superuser=False,
+    )
+
+    return coordinator

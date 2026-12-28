@@ -107,6 +107,10 @@
                     Manage Users
                 </a>
 
+                <a href="{% url 'accounts:account_directory' %}">
+                    Account Directory
+                </a>
+
             {% endif %}
 
             {% if request.user.role == "ADMIN" or request.user.role == "COORDINATOR" %}

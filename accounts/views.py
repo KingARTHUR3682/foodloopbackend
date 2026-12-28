@@ -1,3 +1,7 @@
+from django.core.paginator import Paginator
+from django.db.models import Q
+from .forms import CoordinatorCreationForm
+from .services import create_coordinator
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -317,5 +321,90 @@ def profile_view(request):
         {
             "form": form,
             "provider_form": provider_form,
+        },
+    )
+
+
+@role_required(User.Role.ADMIN)
+def create_coordinator_view(request):
+    form = CoordinatorCreationForm(
+        request.POST or None
+    )
+
+    if request.method == "POST" and form.is_valid():
+        try:
+            coordinator = create_coordinator(
+                request.user,
+                form.cleaned_data,
+            )
+
+        except ValidationError as error:
+            form.add_error(None, error)
+
+        except IntegrityError:
+            if User.objects.filter(
+                email__iexact=form.cleaned_data["email"]
+            ).exists():
+                form.add_error(
+                    "email",
+                    "An account with this email already exists.",
+                )
+            else:
+                raise
+
+        else:
+            messages.success(
+                request,
+                f"Coordinator account created: "
+                f"{coordinator.email}",
+            )
+
+            return redirect(
+                "accounts:account_directory"
+            )
+
+    return render(
+        request,
+        "accounts/create_coordinator.html",
+        {"form": form},
+    )
+
+
+@role_required(User.Role.ADMIN)
+def account_directory_view(request):
+    users = User.objects.all().order_by("email")
+
+    keyword = request.GET.get("q", "").strip()
+    role = request.GET.get("role", "")
+    status = request.GET.get("status", "")
+
+    if keyword:
+        users = users.filter(
+            Q(full_name__icontains=keyword)
+            | Q(email__icontains=keyword)
+        )
+
+    if role in User.Role.values:
+        users = users.filter(role=role)
+
+    if status in User.AccountStatus.values:
+        users = users.filter(account_status=status)
+
+    paginator = Paginator(users, 20)
+
+    page = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    return render(
+        request,
+        "accounts/account_directory.html",
+        {
+            "page_obj": page,
+            "keyword": keyword,
+            "selected_role": role,
+            "selected_status": status,
+            "roles": User.Role.choices,
+            "statuses": User.AccountStatus.choices,
         },
     )

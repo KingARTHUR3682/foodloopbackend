@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Create Coordinator - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Create Coordinator Account</h1>
+
+<p>
+    Only administrators can create coordinator accounts.
+</p>
+
+<p>
+    The coordinator will be able to access analytics reports.
+</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Create Coordinator
+    </button>
+
+    <a href="{% url 'accounts:account_directory' %}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}
