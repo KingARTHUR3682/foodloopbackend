@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>{{ listing.title }}</h1>
+
+<p>{{ listing.description }}</p>
+
+<table>
+    <tr>
+        <th>Food Provider</th>
+        <td>{{ listing.provider.organization_name }}</td>
+    </tr>
+
+    <tr>
+        <th>Dietary Category</th>
+        <td>{{ listing.get_dietary_category_display }}</td>
+    </tr>
+
+    <tr>
+        <th>Pickup Location</th>
+        <td>{{ listing.pickup_location }}</td>
+    </tr>
+
+    <tr>
+        <th>Total Portions</th>
+        <td>{{ listing.total_portions }}</td>
+    </tr>
+
+    <tr>
+        <th>Remaining Portions</th>
+        <td>{{ listing.remaining_portions }}</td>
+    </tr>
+
+    <tr>
+        <th>Collection Deadline</th>
+        <td>
+            {{ listing.collection_deadline|date:"d M Y, h:i A" }}
+        </td>
+    </tr>
+
+    <tr>
+        <th>Status</th>
+        <td>{{ listing.get_status_display }}</td>
+    </tr>
+</table>
+
+{% if request.user.role == "PROVIDER" %}
+
+    <p>
+        <a href="{% url 'listings:provider_listings' %}">
+            Back to My Listings
+        </a>
+    </p>
+
+{% else %}
+
+    <p>
+        <a href="{% url 'listings:catalog' %}">
+            Back to Available Food
+        </a>
+    </p>
+
+{% endif %}
+
+{% endblock %}

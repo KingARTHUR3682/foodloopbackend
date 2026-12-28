@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Food Listings - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>My Food Listings</h1>
+
+<p>
+    <a href="{% url 'listings:create' %}">
+        Publish New Food Listing
+    </a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Food</th>
+            <th>Category</th>
+            <th>Total</th>
+            <th>Remaining</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for listing in listings %}
+        <tr>
+            <td>{{ listing.title }}</td>
+
+            <td>
+                {{ listing.get_dietary_category_display }}
+            </td>
+
+            <td>{{ listing.total_portions }}</td>
+
+            <td>{{ listing.remaining_portions }}</td>
+
+            <td>
+                {{ listing.collection_deadline|date:"d M Y, h:i A" }}
+            </td>
+
+            <td>
+                {{ listing.get_status_display }}
+            </td>
+
+            <td>
+                <a href="{% url 'listings:detail' listing.pk %}">
+                    View
+                </a>
+
+                {% if not listing.is_expired and listing.status != "CLOSED" and listing.status != "EXPIRED" %}
+
+                    <a href="{% url 'listings:edit' listing.pk %}">
+                        Edit
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'listings:close' listing.pk %}"
+                          style="display: inline;">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Close
+                        </button>
+
+                    </form>
+
+                {% endif %}
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="7">
+                No food listings yet.
+            </td>
+        </tr>
+
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

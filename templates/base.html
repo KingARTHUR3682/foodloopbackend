@@ -67,6 +67,24 @@
                 Profile
             </a>
 
+            {% if request.user.role == "STUDENT_STAFF" %}
+
+                <a href="{% url 'listings:catalog' %}">
+                    Browse Food
+                </a>
+
+            {% elif request.user.role == "PROVIDER" %}
+
+                <a href="{% url 'listings:provider_listings' %}">
+                    My Food Listings
+                </a>
+
+                <a href="{% url 'listings:create' %}">
+                    Publish Food
+                </a>
+
+            {% endif %}
+
             {% if request.user.role == "ADMIN" %}
                 <a href="{% url 'accounts:manage_users' %}">
                     Manage Users

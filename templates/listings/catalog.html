@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Available Food - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Available Surplus Food</h1>
+
+<form method="get">
+
+    {{ form.as_p }}
+
+    <button type="submit">Search</button>
+
+    <a href="{% url 'listings:catalog' %}">
+        Clear Filters
+    </a>
+
+</form>
+
+<hr>
+
+{% for listing in listings %}
+
+    <article style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px;">
+
+        <h2>{{ listing.title }}</h2>
+
+        <p>{{ listing.description }}</p>
+
+        <p>
+            Provider:
+            {{ listing.provider.organization_name }}
+        </p>
+
+        <p>
+            Category:
+            {{ listing.get_dietary_category_display }}
+        </p>
+
+        <p>
+            Pickup Location:
+            {{ listing.pickup_location }}
+        </p>
+
+        <p>
+            Remaining Portions:
+            {{ listing.remaining_portions }}
+        </p>
+
+        <p>
+            Collection Deadline:
+            {{ listing.collection_deadline|date:"d M Y, h:i A" }}
+        </p>
+
+        <a href="{% url 'listings:detail' listing.pk %}">
+            View Details
+        </a>
+
+    </article>
+
+{% empty %}
+
+    <p>No available surplus food found.</p>
+
+{% endfor %}
+
+{% endblock %}
