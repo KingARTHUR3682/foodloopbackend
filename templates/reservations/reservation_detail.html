@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Reservation Details - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Reservation Details</h1>
+
+<table>
+    <tr>
+        <th>Reservation ID</th>
+        <td>{{ reservation.pk }}</td>
+    </tr>
+
+    <tr>
+        <th>Food</th>
+        <td>{{ reservation.listing.title }}</td>
+    </tr>
+
+    <tr>
+        <th>Provider</th>
+        <td>
+            {{ reservation.listing.provider.organization_name }}
+        </td>
+    </tr>
+
+    <tr>
+        <th>Portions</th>
+        <td>{{ reservation.portions_reserved }}</td>
+    </tr>
+
+    <tr>
+        <th>Pickup Location</th>
+        <td>{{ reservation.listing.pickup_location }}</td>
+    </tr>
+
+    <tr>
+        <th>Collection Deadline</th>
+        <td>
+            {{ reservation.listing.collection_deadline|date:"d M Y, h:i A" }}
+        </td>
+    </tr>
+
+    <tr>
+        <th>Status</th>
+        <td>{{ reservation.get_status_display }}</td>
+    </tr>
+
+    <tr>
+        <th>Reserved At</th>
+        <td>{{ reservation.reserved_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+
+    {% if reservation.collected_at %}
+    <tr>
+        <th>Collected At</th>
+        <td>{{ reservation.collected_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endif %}
+</table>
+
+{% if can_collect %}
+
+    <h2>Collection QR Code</h2>
+
+    <p>
+        Show this QR code to your food provider
+        when collecting your meal.
+    </p>
+
+    <img src="{% url 'reservations:qr' reservation.pk %}"
+         alt="FoodLoop Collection QR Code"
+         width="260"
+         height="260">
+
+    <h3>Manual Backup Code</h3>
+
+    <p style="font-size: 24px; font-weight: bold;">
+        {{ reservation.short_code }}
+    </p>
+
+    <form method="post"
+          action="{% url 'reservations:cancel' reservation.pk %}"
+          onsubmit="return confirm('Cancel this reservation?');">
+
+        {% csrf_token %}
+
+        <button type="submit">
+            Cancel Reservation
+        </button>
+
+    </form>
+
+{% elif reservation.status == "COLLECTED" %}
+
+    <h2>Collection Completed</h2>
+
+    <p>
+        Thank you for reducing food waste!
+    </p>
+
+{% else %}
+
+    <p>This reservation is no longer valid for collection.</p>
+
+{% endif %}
+
+<p>
+    <a href="{% url 'reservations:my_reservations' %}">
+        Back to My Reservations
+    </a>
+</p>
+
+{% endblock %}

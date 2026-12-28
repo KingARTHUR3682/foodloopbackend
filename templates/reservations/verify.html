@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Collection - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Verify Food Collection</h1>
+
+<p>
+    Scan a student's QR code or enter their manual backup code.
+</p>
+
+<h2>QR Code Scanner</h2>
+
+<button type="button" id="start-scanner">
+    Start Camera
+</button>
+
+<button type="button" id="stop-scanner">
+    Stop Camera
+</button>
+
+<div id="reader"
+     style="width: 100%; max-width: 400px; margin: 20px 0;">
+</div>
+
+<p id="scanner-status" role="status"></p>
+
+<hr>
+
+<h2>Manual Verification</h2>
+
+<form method="post" id="verification-form">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Verify Collection
+    </button>
+
+</form>
+
+<p>
+    <a href="{% url 'reservations:provider_reservations' %}">
+        View Food Reservations
+    </a>
+</p>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+    const startButton = document.getElementById("start-scanner");
+    const stopButton = document.getElementById("stop-scanner");
+    const statusText = document.getElementById("scanner-status");
+    const codeInput = document.getElementById("id_code");
+
+    let scanner = null;
+    let running = false;
+    let starting = false;
+    let processing = false;
+
+    async function stopScanner() {
+        if (scanner && running) {
+            await scanner.stop();
+            scanner.clear();
+            running = false;
+        }
+    }
+
+    async function onScanSuccess(decodedText) {
+        if (processing) {
+            return;
+        }
+
+        processing = true;
+        codeInput.value = decodedText;
+
+        try {
+            await stopScanner();
+        } catch (error) {
+            console.error(error);
+        }
+
+        statusText.textContent =
+            "QR code detected. Please confirm collection.";
+
+        codeInput.focus();
+    }
+
+    startButton.addEventListener("click", async function () {
+        if (running || starting) {
+            return;
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+            statusText.textContent =
+                "Scanner library unavailable. Use manual verification.";
+            return;
+        }
+
+        starting = true;
+        processing = false;
+
+        try {
+            scanner = new Html5Qrcode("reader");
+
+            await scanner.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 220, height: 220 }
+                },
+                onScanSuccess,
+                function () {}
+            );
+
+            running = true;
+            statusText.textContent = "Camera is running.";
+
+        } catch (error) {
+            statusText.textContent =
+                "Unable to access camera. Use the manual backup code.";
+
+            console.error(error);
+
+        } finally {
+            starting = false;
+        }
+    });
+
+    stopButton.addEventListener("click", async function () {
+        try {
+            await stopScanner();
+            statusText.textContent = "Camera stopped.";
+
+        } catch (error) {
+            console.error(error);
+        }
+    });
+</script>
+
+{% endblock %}

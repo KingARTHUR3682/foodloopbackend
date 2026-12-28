@@ -47,19 +47,56 @@
     </tr>
 </table>
 
-{% if request.user.role == "PROVIDER" %}
+{% if request.user.role == "STUDENT_STAFF" %}
 
-    <p>
-        <a href="{% url 'listings:provider_listings' %}">
-            Back to My Listings
-        </a>
-    </p>
+    <h2>Reserve Food</h2>
 
-{% else %}
+    {% if reservation_form.errors %}
+        {{ reservation_form.errors }}
+    {% endif %}
+
+    {% if listing.is_available %}
+
+        <form method="post"
+              action="{% url 'reservations:reserve' listing.pk %}">
+
+            {% csrf_token %}
+
+            <label for="quantity">
+                Number of portions:
+            </label>
+
+            <input type="number"
+                   id="quantity"
+                   name="quantity"
+                   min="1"
+                   max="{{ listing.remaining_portions }}"
+                   value="1"
+                   required>
+
+            <button type="submit">
+                Reserve Food
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <p>This food is no longer available.</p>
+
+    {% endif %}
 
     <p>
         <a href="{% url 'listings:catalog' %}">
             Back to Available Food
+        </a>
+    </p>
+
+{% elif request.user.role == "PROVIDER" %}
+
+    <p>
+        <a href="{% url 'listings:provider_listings' %}">
+            Back to My Listings
         </a>
     </p>
 

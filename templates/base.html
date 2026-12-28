@@ -73,6 +73,10 @@
                     Browse Food
                 </a>
 
+                <a href="{% url 'reservations:my_reservations' %}">
+                    My Reservations
+                </a>
+
             {% elif request.user.role == "PROVIDER" %}
 
                 <a href="{% url 'listings:provider_listings' %}">
@@ -81,6 +85,14 @@
 
                 <a href="{% url 'listings:create' %}">
                     Publish Food
+                </a>
+
+                <a href="{% url 'reservations:provider_reservations' %}">
+                    Food Reservations
+                </a>
+
+                <a href="{% url 'reservations:verify' %}">
+                    Verify Collection
                 </a>
 
             {% endif %}

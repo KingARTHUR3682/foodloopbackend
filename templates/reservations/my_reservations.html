@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Reservations - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>My Reservations</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Food</th>
+            <th>Provider</th>
+            <th>Portions</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for reservation in reservations %}
+
+        <tr>
+            <td>
+                {{ reservation.listing.title }}
+            </td>
+
+            <td>
+                {{ reservation.listing.provider.organization_name }}
+            </td>
+
+            <td>
+                {{ reservation.portions_reserved }}
+            </td>
+
+            <td>
+                {{ reservation.listing.collection_deadline|date:"d M Y, h:i A" }}
+            </td>
+
+            <td>
+                {{ reservation.get_status_display }}
+            </td>
+
+            <td>
+                <a href="{% url 'reservations:detail' reservation.pk %}">
+                    View Details
+                </a>
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="6">
+                No reservations found.
+            </td>
+        </tr>
+
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>
+    <a href="{% url 'listings:catalog' %}">
+        Browse Available Food
+    </a>
+</p>
+
+{% endblock %}

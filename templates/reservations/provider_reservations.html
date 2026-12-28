@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Food Reservations - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Food Reservations</h1>
+
+<p>
+    <a href="{% url 'reservations:verify' %}">
+        Verify Food Collection
+    </a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Reservation ID</th>
+            <th>Food</th>
+            <th>Student / Staff</th>
+            <th>Portions</th>
+            <th>Reserved At</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for reservation in reservations %}
+
+        <tr>
+            <td>{{ reservation.pk }}</td>
+            <td>{{ reservation.listing.title }}</td>
+            <td>{{ reservation.user.full_name }}</td>
+            <td>{{ reservation.portions_reserved }}</td>
+
+            <td>
+                {{ reservation.reserved_at|date:"d M Y, h:i A" }}
+            </td>
+
+            <td>
+                {{ reservation.get_status_display }}
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="6">
+                No food reservations found.
+            </td>
+        </tr>
+
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
