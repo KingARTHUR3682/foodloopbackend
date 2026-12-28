@@ -95,13 +95,37 @@
                     Verify Collection
                 </a>
 
+                <a href="{% url 'analytics:leaderboard' %}">
+                    Leaderboard
+                </a>
+
             {% endif %}
 
             {% if request.user.role == "ADMIN" %}
+
                 <a href="{% url 'accounts:manage_users' %}">
                     Manage Users
                 </a>
+
             {% endif %}
+
+            {% if request.user.role == "ADMIN" or request.user.role == "COORDINATOR" %}
+
+                <a href="{% url 'analytics:reports' %}">
+                    Reports
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'analytics:notifications' %}">
+
+                Notifications
+
+                {% if unread_notification_count %}
+                    ({{ unread_notification_count }})
+                {% endif %}
+
+            </a>
 
             <form method="post"
                   action="{% url 'accounts:logout' %}">

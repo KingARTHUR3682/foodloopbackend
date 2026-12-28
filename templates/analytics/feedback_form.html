@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Feedback - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Rate Your Food Experience</h1>
+
+<p>Food: {{ reservation.listing.title }}</p>
+
+<p>
+    Provider:
+    {{ reservation.listing.provider.organization_name }}
+</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Submit Feedback
+    </button>
+
+    <a href="{% url 'reservations:detail' reservation.pk %}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}

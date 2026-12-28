@@ -99,6 +99,33 @@
         Thank you for reducing food waste!
     </p>
 
+    {% if reservation.feedback %}
+
+        <h3>Your Feedback</h3>
+
+        <p>
+            Rating: {{ reservation.feedback.rating }}/5
+        </p>
+
+        <p>
+            {{ reservation.feedback.comment }}
+        </p>
+
+        <p>
+            Feedback has already been submitted.
+        </p>
+
+    {% else %}
+
+        <p>
+            <a href="{% url 'analytics:feedback' reservation.pk %}">
+                Rate Your Food Experience
+            </a>
+        </p>
+
+    
+    {% endif %}
+
 {% else %}
 
     <p>This reservation is no longer valid for collection.</p>

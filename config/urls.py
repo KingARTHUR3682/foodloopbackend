@@ -19,4 +19,6 @@ urlpatterns = [
     path("listings/", include("listings.urls")),
 
     path("reservations/", include("reservations.urls")),
+
+    path("analytics/", include("analytics.urls")),
 ]

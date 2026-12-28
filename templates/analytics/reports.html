@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Reports - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>FoodLoop Analytics Reports</h1>
+
+{% if snapshot %}
+
+    <p>
+        Saved Report #{{ snapshot.pk }}
+        -
+        {{ snapshot.generated_at|date:"d M Y, h:i A" }}
+    </p>
+
+    <a href="{% url 'analytics:reports' %}">
+        Return to Live Reports
+    </a>
+
+{% endif %}
+
+<h2>Report Date Range</h2>
+
+<form method="get"
+      action="{% url 'analytics:reports' %}">
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Generate Report
+    </button>
+
+</form>
+
+{% if waste_report %}
+
+    <hr>
+
+    <h2>Food Waste Report</h2>
+
+    <p>
+        Period:
+        {{ waste_report.period_start }}
+        to
+        {{ waste_report.period_end }}
+    </p>
+
+    <p>
+        Only food listings with completed collection
+        deadlines are included.
+    </p>
+
+    <table>
+        <tr>
+            <th>Completed Food Listings</th>
+            <td>{{ waste_report.listing_count }}</td>
+        </tr>
+
+        <tr>
+            <th>Total Listed Portions</th>
+            <td>{{ waste_report.total_portions }}</td>
+        </tr>
+
+        <tr>
+            <th>Food Saved</th>
+            <td>{{ waste_report.saved_portions }}</td>
+        </tr>
+
+        <tr>
+            <th>Uncollected Portions</th>
+            <td>{{ waste_report.expired_portions }}</td>
+        </tr>
+
+        <tr>
+            <th>Food Saving Rate</th>
+            <td>{{ waste_report.saved_percentage }}%</td>
+        </tr>
+    </table>
+
+    {% if waste_report.listing_count == 0 %}
+
+        <p>No completed listings in this period.</p>
+
+    {% endif %}
+
+{% endif %}
+
+{% if forecast %}
+
+    <hr>
+
+    <h2>Historical Demand Forecast</h2>
+
+    <p>
+        Historical period:
+        {{ forecast.history_start }}
+        to
+        {{ forecast.history_end }}
+    </p>
+
+    <p>
+        Forecast period:
+        {{ forecast.forecast_start }}
+        to
+        {{ forecast.forecast_end }}
+    </p>
+
+    <p>
+        Method: {{ forecast.weeks }}-week rolling average
+    </p>
+
+    {% if forecast.sparse_data %}
+
+        <p style="color: #996600;">
+            Warning: Historical data is limited for some
+            days or dietary categories. Forecasts may
+            underestimate actual demand.
+        </p>
+
+    {% endif %}
+
+    {% if forecast.historical_listing_count == 0 %}
+
+        <p>
+            Insufficient historical data to generate
+            a meaningful forecast.
+        </p>
+
+    {% endif %}
+
+    <div style="max-width: 900px;">
+
+        <canvas id="forecast-chart"></canvas>
+
+    </div>
+
+    <h3>Forecast Data Table</h3>
+
+    <table>
+        <thead>
+            <tr>
+
+                <th>Dietary Category</th>
+
+                {% for day in forecast.labels %}
+                    <th>{{ day }}</th>
+                {% endfor %}
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for dataset in forecast.datasets %}
+
+                <tr>
+
+                    <th>{{ dataset.label }}</th>
+
+                    {% for value in dataset.data %}
+                        <td>{{ value|default_if_none:"N/A" }}</td>
+                    {% endfor %}
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+    <p>
+        N/A means no historical listings were available
+        for that category and weekday.
+    </p>
+
+    {{ forecast|json_script:"forecast-data" }}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script>
+        const forecast = JSON.parse(
+            document.getElementById(
+                "forecast-data"
+            ).textContent
+        );
+
+        if (typeof Chart !== "undefined") {
+
+            const colors = [
+                "#2e7d32",
+                "#1565c0",
+                "#ef6c00",
+                "#7b1fa2",
+                "#607d8b"
+            ];
+
+            const datasets = forecast.datasets.map(
+                (dataset, index) => ({
+                    label: dataset.label,
+                    data: dataset.data,
+                    backgroundColor:
+                        colors[index % colors.length]
+                })
+            );
+
+            new Chart(
+                document.getElementById(
+                    "forecast-chart"
+                ),
+                {
+                    type: "bar",
+                    data: {
+                        labels: forecast.labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: "Forecast portions"
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+        }
+    </script>
+
+{% endif %}
+
+{% if waste_report and forecast and not snapshot %}
+
+    <form method="post"
+          action="{% url 'analytics:reports' %}">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="period_start"
+               value="{{ waste_report.period_start }}">
+
+        <input type="hidden"
+               name="period_end"
+               value="{{ waste_report.period_end }}">
+
+        <button type="submit">
+            Save Report Snapshot
+        </button>
+
+    </form>
+
+{% endif %}
+
+<hr>
+
+<h2>Saved Report Snapshots</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Report ID</th>
+            <th>Period</th>
+            <th>Food Saved</th>
+            <th>Uncollected</th>
+            <th>Generated At</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for report in saved_reports %}
+
+            <tr>
+                <td>{{ report.pk }}</td>
+
+                <td>
+                    {{ report.period_start }}
+                    -
+                    {{ report.period_end }}
+                </td>
+
+                <td>{{ report.saved_portions }}</td>
+
+                <td>{{ report.expired_portions }}</td>
+
+                <td>
+                    {{ report.generated_at|date:"d M Y, h:i A" }}
+                </td>
+
+                <td>
+                    <a href="{% url 'analytics:report_snapshot' report.pk %}">
+                        View Snapshot
+                    </a>
+                </td>
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="6">
+                    No saved reports.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+    </tbody>
+</table>
+
+{% endblock %}

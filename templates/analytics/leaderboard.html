@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Sustainability Leaderboard - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Provider Sustainability Leaderboard</h1>
+
+<h2>Your Performance</h2>
+
+<p>
+    Organization: {{ provider.organization_name }}
+</p>
+
+<p>
+    Total Points: {{ provider.total_points }}
+</p>
+
+<p>
+    Current Rank: #{{ own_rank }}
+</p>
+
+<hr>
+
+<table>
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Food Provider</th>
+            <th>Campus Location</th>
+            <th>Total Points</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for row in leaderboard %}
+
+        <tr {% if row.provider.pk == provider.pk %}
+                style="font-weight: bold;"
+            {% endif %}>
+
+            <td>#{{ row.rank }}</td>
+
+            <td>
+                {{ row.provider.organization_name }}
+
+                {% if row.provider.pk == provider.pk %}
+                    (You)
+                {% endif %}
+            </td>
+
+            <td>
+                {{ row.provider.campus_location }}
+            </td>
+
+            <td>{{ row.points }}</td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="4">
+                No eligible providers found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+</table>
+
+<p>
+    Sustainability points are awarded when reserved
+    food is successfully collected.
+</p>
+
+{% endblock %}

@@ -1,6 +1,7 @@
 import logging
 import time
 
+from analytics.services import send_deadline_reminders
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 from django.utils import timezone
@@ -25,6 +26,8 @@ class Command(BaseCommand):
     def run_expiry(self):
         result = expire_overdue_listings()
 
+        reminders_sent = send_deadline_reminders()
+
         timestamp = timezone.localtime().strftime(
             "%Y-%m-%d %H:%M:%S"
         )
@@ -35,7 +38,8 @@ class Command(BaseCommand):
                 f"Expired listings: "
                 f"{result['expired_listings']} | "
                 f"Expired reservations: "
-                f"{result['expired_reservations']}"
+                f"{result['expired_reservations']} | "
+                f"Reminders sent: {reminders_sent}"
             )
         )
 
