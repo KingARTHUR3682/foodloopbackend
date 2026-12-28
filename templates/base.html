@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}FoodLoop{% endblock %}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        input, select, textarea {
+            padding: 8px;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: left;
+        }
+
+        .errorlist, .error {
+            color: #b91c1c;
+        }
+
+        .success {
+            color: #15803d;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <strong>FoodLoop</strong>
+
+        {% if request.user.is_authenticated %}
+
+            <a href="{% url 'accounts:dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'accounts:profile' %}">
+                Profile
+            </a>
+
+            {% if request.user.role == "ADMIN" %}
+                <a href="{% url 'accounts:manage_users' %}">
+                    Manage Users
+                </a>
+            {% endif %}
+
+            <form method="post"
+                  action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'accounts:login' %}">Login</a>
+
+            <a href="{% url 'accounts:register' %}">
+                Register
+            </a>
+
+        {% endif %}
+    </nav>
+
+    <hr>
+
+    {% for message in messages %}
+        <p class="{{ message.tags }}">
+            {{ message }}
+        </p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+
+</body>
+</html>

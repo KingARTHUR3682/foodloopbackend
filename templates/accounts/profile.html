@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>My Profile</h1>
+
+<p>Email: {{ request.user.email }}</p>
+
+<p>Role: {{ request.user.get_role_display }}</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    {% if provider_form %}
+
+        <h2>Provider Information</h2>
+
+        {{ provider_form.as_p }}
+
+    {% endif %}
+
+    <button type="submit">Save Changes</button>
+
+</form>
+
+{% endblock %}

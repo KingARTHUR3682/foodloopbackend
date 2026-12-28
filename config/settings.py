@@ -122,3 +122,13 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 POINTS_PER_PORTION = 10
 DEADLINE_REMINDER_MINUTES = 30
 FORECAST_WEEKS = 4
+
+# Allowed institutional email domains
+INSTITUTIONAL_EMAIL_DOMAINS = {
+    domain.strip().lower()
+    for domain in os.getenv(
+        "INSTITUTIONAL_EMAIL_DOMAINS",
+        "student.mmu.edu.my,mmu.edu.my",
+    ).split(",")
+    if domain.strip()
+}

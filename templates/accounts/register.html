@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Register - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>Create Account</h1>
+
+<p>
+    Food providers require administrator approval
+    before they can log in.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Register</button>
+</form>
+
+<script>
+    const role = document.getElementById("id_role");
+
+    const providerFields = [
+        "id_organization_name",
+        "id_provider_type",
+        "id_campus_location"
+    ];
+
+    function toggleProviderFields() {
+        const isProvider = role.value === "PROVIDER";
+
+        providerFields.forEach(function (fieldId) {
+            const field = document.getElementById(fieldId);
+
+            if (field) {
+                field.closest("p").style.display =
+                    isProvider ? "" : "none";
+
+                field.required = isProvider;
+            }
+        });
+    }
+
+    role.addEventListener("change", toggleProviderFields);
+    toggleProviderFields();
+</script>
+
+{% endblock %}

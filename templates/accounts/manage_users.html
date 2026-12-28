@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>User Management</h1>
+
+<h2>Pending Food Provider Applications</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Organization</th>
+            <th>Email</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for provider in pending_providers %}
+        <tr>
+            <td>{{ provider.organization_name }}</td>
+            <td>{{ provider.user.email }}</td>
+            <td>{{ provider.get_provider_type_display }}</td>
+            <td>{{ provider.campus_location }}</td>
+
+            <td>
+                <form method="post"
+                      action="{% url 'accounts:review_provider' provider.user_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            name="action"
+                            value="approve">
+                        Approve
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="reject">
+                        Reject
+                    </button>
+
+                </form>
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="5">
+                No pending food provider applications.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>All User Accounts</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for user in users %}
+        <tr>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.get_role_display }}</td>
+            <td>{{ user.get_account_status_display }}</td>
+
+            <td>
+                {% if user.role != "ADMIN" %}
+
+                    <form method="post"
+                          action="{% url 'accounts:change_status' user.pk %}">
+
+                        {% csrf_token %}
+
+                        {% if user.account_status == "ACTIVE" %}
+
+                            <button name="status"
+                                    value="SUSPENDED"
+                                    type="submit">
+                                Suspend
+                            </button>
+
+                        {% elif user.account_status == "SUSPENDED" %}
+
+                            <button name="status"
+                                    value="ACTIVE"
+                                    type="submit">
+                                Reactivate
+                            </button>
+
+                        {% else %}
+                            No action available.
+                        {% endif %}
+
+                    </form>
+
+                {% else %}
+                    Protected account
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+
+{% endblock %}

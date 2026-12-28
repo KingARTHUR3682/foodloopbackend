@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FoodLoop{% endblock %}
+
+{% block content %}
+
+<h1>{{ dashboard_title }}</h1>
+
+<p>Welcome, {{ request.user.full_name }}.</p>
+
+<table>
+    <tr>
+        <th>Email</th>
+        <td>{{ request.user.email }}</td>
+    </tr>
+
+    <tr>
+        <th>Role</th>
+        <td>{{ request.user.get_role_display }}</td>
+    </tr>
+
+    <tr>
+        <th>Account Status</th>
+        <td>{{ request.user.get_account_status_display }}</td>
+    </tr>
+</table>
+
+{% if request.user.role == "ADMIN" %}
+
+    <h2>Administration</h2>
+
+    <a href="{% url 'accounts:manage_users' %}">
+        Manage Users and Provider Applications
+    </a>
+
+{% endif %}
+
+{% if request.user.role == "PROVIDER" %}
+
+    <h2>Provider Information</h2>
+
+    <p>
+        Organization:
+        {{ request.user.provider_profile.organization_name }}
+    </p>
+
+    <p>
+        Sustainability Points:
+        {{ request.user.provider_profile.total_points }}
+    </p>
+
+{% endif %}
+
+{% endblock %}
